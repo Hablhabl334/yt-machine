@@ -1,0 +1,38 @@
+# ════════════════════════════════════════════════════════════════
+#  THE MACHINE — single-channel config
+#  The ONLY external services this machine ever touches:
+#    1. YouTube Data API v3  (upload — your OAuth refresh token)
+#    2. GitHub Actions       (the engine that runs it daily)
+#  Everything else is generated locally. No API keys. No accounts.
+# ════════════════════════════════════════════════════════════════
+
+# ── The channel ─────────────────────────────────────────────────
+display_name: "Fact Orbit"
+handle: "@FactOrbitShorts"
+niche: facts                     # facts | mindset | money | tech  (content bank follows this)
+description: "One mind-blowing fact every single day."
+
+# ── Upload behaviour ────────────────────────────────────────────
+daily_uploads: 1                 # videos per day (each = 1,600 quota of your free 10,000)
+visibility: public               # public | private (private = review before it goes live)
+category_id: "27"                # Education
+
+# ── Voice (free neural voice — no key, no account) ──────────────
+voice: "en-US-GuyNeural"
+voice_rate: "+2%"
+
+# ── Look & feel ─────────────────────────────────────────────────
+caption_font: "Anton"
+caption_size: 92
+palette:
+  bg_top: "#070b1a"
+  bg_mid: "#12224e"
+  bg_bottom: "#1b357a"
+  accent: "#f6c453"              # caption highlight color
+  text: "#ffffff"
+bokeh: 26                        # floating light dots on the background
+
+# ── Metadata ────────────────────────────────────────────────────
+hashtags: ["#facts", "#didyouknow", "#shorts", "#mindblown", "#amazingfacts"]
+description_cta: "Follow for a fact that rewires your brain every single day."
+engagement_question: "Which fact broke your brain? Comment below."

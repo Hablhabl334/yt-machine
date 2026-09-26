@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+work/
+.env
+machine.env
+client_secret*.json
+token*.json

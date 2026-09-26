@@ -1,0 +1,35 @@
+name: verify-token
+
+# One-click: "does my YouTube connection still work?"
+# Actions → verify-token → Run workflow.
+# green ✅ + your channel name = forever token alive (costs 1 quota unit).
+# green "nothing to verify" = secrets not set yet.
+# red ❌ = token broken — the log says exactly why and how to fix.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: YouTube credential check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install requests
+        run: pip install requests
+
+      - name: Verify
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python tools/check_token.py

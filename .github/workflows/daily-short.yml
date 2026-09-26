@@ -1,0 +1,81 @@
+name: daily-short
+
+# THE MACHINE'S ENGINE — GitHub Actions.
+# Runs every day at 17:00 UTC, renders one Short from the offline bank,
+# and uploads it with your forever token (1,600 quota units of 10,000).
+#
+# Also runnable manually: Actions → daily-short → Run workflow
+# (tick "dry run" to render without uploading).
+
+on:
+  schedule:
+    - cron: "0 17 * * *"        # daily 17:00 UTC (7am New York / 8pm Cairo)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Render but don't upload"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write      # commit topic history (never-repeat memory)
+  issues: write        # failure alerts
+
+concurrency:
+  group: daily-short
+  cancel-in-progress: false
+
+jobs:
+  produce:
+    name: "Render + upload today's Short"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Render + upload
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '0' }}
+        run: python main.py
+
+      - name: Save history (never-repeat memory)
+        if: success() && github.event.inputs.dry_run != 'true'
+        run: |
+          git config user.name "the-machine"
+          git config user.email "actions@github.com"
+          git add data/history.json || true
+          git diff --cached --quiet || git commit -m "memory: used topic [skip ci]"
+          git push || true
+
+      - name: Keep today's video as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: todays-short
+          path: |
+            work/**/*.mp4
+          retention-days: 3
+          if-no-files-found: warn
+
+      - name: Alert on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create \
+            --title "❌ daily-short failed (run ${{ github.run_id }})" \
+            --body "Log: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            || true
